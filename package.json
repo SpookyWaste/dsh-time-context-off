@@ -35,7 +35,6 @@
   "files": [
     "lib",
     "locale/*.json",
-    "docs",
     "img/*.png",
     "icon.svg",
     "README.md",
