@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "时间上下文精简",
+    "description": "点击开启配置——轮数步数、日期时间、时区——全不选则注入空白内容。",
+    "detail": "docs/DETAIL.md"
+  }
+}

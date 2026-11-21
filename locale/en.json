@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Time context trimming",
+    "description": "Click to open the configuration — turn/step, date+time, zone — with none ticked it injects blank content.",
+    "detail": "docs/DETAIL.md"
+  }
+}
