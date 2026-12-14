@@ -2,7 +2,7 @@
 // join them with one space; the zone needs the timestamp; an unreadable
 // reading is refused (the caller leaves the message untouched).
 import assert from 'node:assert/strict'
-import { renderReading, parseReading } from '../lib/rules.js'
+import { renderReading, parseReading, unwrapReminder, wrapReminder } from '../lib/rules.js'
 
 const SAMPLE = [
   'Time sampled while preparing turn 14, step 55: 2026-11-21T13:32:57+08:00[Asia/Shanghai]',
@@ -17,6 +17,14 @@ assert.deepEqual(reading, {
   dateTime: '2026-11-21T13:32:57',
   zone: '+08:00[Asia/Shanghai]',
 })
+
+// The source plugin frames the reading; the frame is not part of the reading.
+const FRAMED = ['<system-reminder>', SAMPLE, '</system-reminder>'].join('\n')
+assert.deepEqual(parseReading(FRAMED), reading, 'a framed reading parses as the same reading')
+assert.equal(unwrapReminder(FRAMED), SAMPLE)
+assert.equal(unwrapReminder(SAMPLE), SAMPLE, 'a record written before the frame reads as itself')
+assert.equal(wrapReminder(SAMPLE), FRAMED)
+assert.equal(wrapReminder(''), '', 'a blank injection carries no frame')
 
 const all = { turnStep: true, dateTime: true, zone: true }
 assert.equal(renderReading(reading, all), 'Turn 14, step 55, 2026-11-21T13:32:57+08:00[Asia/Shanghai]')
@@ -35,5 +43,8 @@ assert.equal(renderReading(noZone, all), 'Turn 2, step 1, 2026-11-21T13:35:34')
 assert.equal(parseReading(''), undefined)
 assert.equal(parseReading('Some other context snapshot'), undefined)
 assert.equal(parseReading('Time sampled while preparing turn x, step 1: 2026-11-21T13:35:34'), undefined)
+assert.equal(parseReading('<system-reminder>\nSome other snapshot\n</system-reminder>'), undefined,
+  'the frame alone does not make a message a reading')
+assert.equal(parseReading(wrapReminder('')), undefined)
 
 console.log('test-rules: ok')

@@ -29,7 +29,7 @@ const ctx = {
       assert.equal(typeof dictionaries.en.summary, 'string')
       return () => {}
     },
-    bind: () => (key) => key,
+    bind: () => (key) => ({ preview: 'Injected line:', empty: '(blank content)' })[key] ?? key,
   },
   slots: {
     inject: (name, callback) => callback(),
@@ -51,13 +51,21 @@ assert.equal(registrations[0].options.key, 'dsh-time-context-off#time-context-of
 const Card = registrations[0].component
 assert.equal(Card({ view: 'summary' }), 'summary')
 
+/** Text of the card's preview paragraph. */
+function previewText(tree) {
+  const element = tree.children.find((child) => child !== null && typeof child === 'object' && child.props?.className === 'TCO_preview')
+  assert.ok(element !== undefined, 'the card renders the preview paragraph')
+  return element.children.join('')
+}
+
 const form = {
   state: { value: { turnStep: false, dateTime: true, zone: true }, writable: true, revision: 1 },
   async mutate() { return true },
 }
 const tree = Card({ view: 'page', form })
-const text = JSON.stringify(tree)
+const text = previewText(tree)
 assert.ok(text.includes('2026-11-21T13:32:57+08:00[Asia/Shanghai]'), 'the preview shows the selected shape')
+assert.ok(text.includes('<system-reminder>'), 'the preview shows the frame the model receives')
 assert.equal(tree.type, 'div')
 
 // Turning date+time off drops the zone from the preview as well.
@@ -65,16 +73,16 @@ const dateOff = {
   state: { value: { turnStep: true, dateTime: false, zone: true }, writable: true, revision: 2 },
   async mutate() { return true },
 }
-const offTree = JSON.stringify(Card({ view: 'page', form: dateOff }))
-assert.ok(offTree.includes('Turn 14, step 55,'))
-assert.ok(!offTree.includes('2026-11-21T13:32:57'), 'zone-only keeps no timestamp in the preview')
+const offText = previewText(Card({ view: 'page', form: dateOff }))
+assert.ok(offText.includes('Turn 14, step 55,'))
+assert.ok(!offText.includes('2026-11-21T13:32:57'), 'zone-only keeps no timestamp in the preview')
 
-// Nothing selected reports that the reading is not injected at all.
+// Nothing selected injects nothing: no frame and no segments.
 const allOff = {
   state: { value: { turnStep: false, dateTime: false, zone: true }, writable: true, revision: 3 },
   async mutate() { return true },
 }
-const allOffTree = JSON.stringify(Card({ view: 'page', form: allOff }))
-assert.ok(allOffTree.includes('none'), 'all-off preview reports that nothing is injected')
+const allOffText = previewText(Card({ view: 'page', form: allOff }))
+assert.equal(allOffText, 'Injected line: (blank content)', 'all-off preview reports blank content and no frame')
 
 console.log('test-client: ok')

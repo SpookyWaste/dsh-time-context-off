@@ -2,14 +2,21 @@
  * dsh-time-context-off: keep the request clock, drop the parts that mislead.
  *
  * `@deepseek-ai/dsh-time-context` appends one `user/message` per eligible step
- * with three lines: `Time sampled while preparing turn N, step M: <stamp>`,
- * a browser-time-zone sentence, and `Elapsed since ...: 10m 1s`. This bundle
- * wraps that append: on `agent/created` it registers a prepended
+ * whose text block holds three lines inside a `<system-reminder>` frame:
+ * `Time sampled while preparing turn N, step M: <stamp>`, a browser-time-zone
+ * sentence, and `Elapsed since ...: 10m 1s`. The reading itself is also filed
+ * unframed under `source.sections`. This bundle wraps that append: on
+ * `agent/created` it registers a prepended
  * `agent/pre-step` wrapper on that Agent, and rewrites the injected text to the
  * parts the settings page keeps. The wrapper runs outside the preset's own
  * prepended listener because `agent/created` is announced after the preset
  * mount, so it sees the message the preset appended and can replace it before
  * the loop hands it to `session.append`.
+ *
+ * The replacement keeps the frame around `content[0].text` and files the
+ * unframed text under `source.sections`, the two places consumers are told to
+ * read; an injection that keeps no segment is written as an empty text with no
+ * frame.
  *
  * The replacement text is what the session log records, so the request stays
  * reconstructable from the log; nothing model-visible is added or hidden.

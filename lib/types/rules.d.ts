@@ -29,8 +29,27 @@ export interface TimeReading {
 export declare const FIRST_LINE: RegExp;
 /** Split a timestamp into its local part and its `+08:00[Zone]` suffix. */
 export declare const TIMESTAMP: RegExp;
+/** Opening line the source plugin has wrapped a reading in since 0.2.3-alpha.2. */
+export declare const REMINDER_OPEN = "<system-reminder>";
+/** Closing line of that frame. */
+export declare const REMINDER_CLOSE = "</system-reminder>";
 /**
- * Parse the first line of an injected reading.
+ * Strip one reminder frame from a reading. Records written before the frame
+ * existed carry none and come back trimmed but otherwise unchanged.
+ * @param text - the text block of a reading message, framed or not.
+ * @returns the reading without the frame lines.
+ */
+export declare function unwrapReminder(text: string): string;
+/**
+ * Wrap rendered text in the frame the source plugin uses, so the model keeps
+ * reading it as injected context rather than as user input. Blank text stays
+ * blank: an injection that keeps no segment is meant to cost nothing.
+ * @param text - rendered reading text.
+ * @returns the framed content, or the empty string.
+ */
+export declare function wrapReminder(text: string): string;
+/**
+ * Parse the first line of an injected reading, framed or not.
  * @param text - the injected message text.
  * @returns the parsed reading, or undefined when the text is not one.
  */
