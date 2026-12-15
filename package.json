@@ -1,6 +1,6 @@
 {
   "name": "dsh-time-context-off",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "dsh-time-context-off: choose which parts of the time-context injection reach the model (turn/step, date+time, zone), or blank it entirely.",
   "keywords": [
     "dsh",
