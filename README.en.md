@@ -1,7 +1,7 @@
 # dsh-time-context-off
 
 [![npm](https://img.shields.io/npm/v/dsh-time-context-off?logo=npm&logoColor=white)](https://www.npmjs.com/package/dsh-time-context-off)
-[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.1-blue)](https://github.com/deepseek-ai/deepseek-harness)
+[![DSH](https://img.shields.io/badge/DSH-0.3.x-blue)](https://github.com/deepseek-ai/deepseek-harness)
 
 [中文](README.md) | English
 
@@ -34,8 +34,6 @@ With all three ticked the concatenation is `Turn 14, step 55, 2026-11-21T13:32:5
 The rewrite happens before `session.append`, so **the session log records the rewritten text**; the browser-zone instruction line and the `Elapsed ... 10m 1s` line never appear, and the latter is the part easily misread as context usage.
 
 Reads prefer the unframed text under `source.sections` (the reading location named by the 0.2.3-alpha.2 migration note) and fall back to the content block only for older records, so a future change to the frame wording cannot break the rewrite again.
-
-Injection cadence belongs to the upstream plugin: 0.3.0 injects at most once per 10 minutes (`refreshIntervalMs`). To inject on every eligible step again, set `refreshIntervalMs: 0` on the `time-context` row of the preset — fewer injections are that throttle, not this plugin.
 
 ## Install
 

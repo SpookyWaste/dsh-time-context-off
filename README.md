@@ -1,7 +1,7 @@
 # dsh-time-context-off
 
 [![npm](https://img.shields.io/npm/v/dsh-time-context-off?logo=npm&logoColor=white)](https://www.npmjs.com/package/dsh-time-context-off)
-[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.1-blue)](https://github.com/deepseek-ai/deepseek-harness)
+[![DSH](https://img.shields.io/badge/DSH-0.3.x-blue)](https://github.com/deepseek-ai/deepseek-harness)
 
 [English](README.en.md) | 中文
 
@@ -34,8 +34,6 @@ Elapsed since the preceding step context: 10m 1s.
 改写在 `session.append` 之前完成，所以**会话日志里记录的就是改写后的文本**；浏览器时区指令句和 `Elapsed ... 10m 1s` 那句不再出现，后者正是容易被读成上下文用量的部分。
 
 读取时优先用 `source.sections` 里不套帧的文本（0.2.3-alpha.2 的迁移说明指定的读取位置），内容块只是旧记录的兜底，所以上游以后调整帧的写法不会再让改写失效。
-
-注入频率由上游决定：0.3.0 的默认间隔是 10 分钟（`refreshIntervalMs`），想回到每个合格步骤都注入，得给 preset 里的 `time-context` 行配 `refreshIntervalMs: 0`——觉得注入少了先看这项，而不是本插件。
 
 ## 安装
 
